@@ -1,13 +1,13 @@
 # openkal-windows
 
-An implementation of [openkal](https://github.com/mcpplibs/openkal) for Windows.
+An implementation of [openkal](https://github.com/openkal-org/openkal) for Windows.
 
 ```toml
 [dependencies]
-openkal = "0.26.4"
+openkal = "0.27.0"
 
 [target.'cfg(windows)'.dependencies]
-openkal-windows = "0.23.6"
+openkal-windows = "0.24.0"
 ```
 
 Its purpose is as much to test the specification as to be used. openkal was
@@ -15,6 +15,29 @@ drawn against systems that share an ancestry; a third implementation on a system
 that shares none of it is what turns "this interface is not Unix's shape" from a
 claim into an observation.
 
+
+## What 0.24.0 changes (openkal 0.27)
+
+openkal 0.27 converges the surface (its `docs/model.md` is the model, `docs/migration/0.27.md` the
+names), and this implementation follows it: what it provided behaves as before under the new names, and what is
+new is stated here.
+
+- **One release and one stream view** (`src/handle.cpp`): `kal_close` and `kal_stream_of` dispatch on
+  the handle's kind, and a connection or listener on its shape. An owned stream (`KAL_KIND_STREAM_OWNED`) is a
+  pipe's end or a stream received.
+- **One enquiry of properties** (`src/version.cpp`): `kal_props(KAL_IFACE_*)`.
+- **`openkal.conn`** (`src/conn.cpp`). A stream is a Winsock socket --- TCP, or a local stream socket at
+  a name --- and a pair of streams two sockets over the loopback; a message shape is 0.23.5's
+  message-mode pipe pair. A message-shaped connection's word carries the top position, which neither a packed
+  handle nor a pointer uses (`src/internal.h`); nothing is kept in a table. No program of this system
+  carries handles beside a stream's bytes, so `KAL_CONN_PROP_STREAM_HANDLES` is withheld and that shape
+  refused; a pipe ends whole, so a message connection is not half-closed.
+- **A file with no name** (`KAL_OPEN_ANONYMOUS`): a temporary file this system removes with its last
+  handle, opened sharing nothing, so no other program opens it by its name. A section the paging file
+  backs would need its length before `kal_fs_truncate` gives one.
+- **The pipe** is `kal_process_pipe`, and `KAL_PROCESS_PROP_PIPE`.
+
+The sections below use the names of the openkal each version was written against.
 
 ## What 0.23.6 adds (openkal 0.26.4)
 
@@ -503,7 +526,7 @@ interface this implementation declines: a set demanding `space` would fail to
 link naming `kal_space_start` rather than report an observation.
 
 ```bash
-git clone https://github.com/mcpplibs/openkal .spec
+git clone https://github.com/openkal-org/openkal .spec
 bash .spec/tools/run-conformance.sh openkal-windows . \
   full,exec,random,terminal,net,datagram,timeout --target x86_64-windows-gnu
 ```
