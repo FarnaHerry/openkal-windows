@@ -1,7 +1,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-windows"
-version     = "0.24.0"
+version     = "0.24.1"
 description = "An implementation of openkal for Windows, written on the Win32 interfaces and the object manager beneath them, using no C runtime symbol."
 license     = "Apache-2.0"
 
@@ -64,12 +64,13 @@ provides-interfaces = [
     "openkal.prof",
     "openkal.debug",
     "openkal.secret",
+    "openkal.event",
 ]
 
 [dependencies]
 # Every patch release of the specification's minor version 0.27, the converged
 # surface this package exports (clause 8).
-openkal = "^0.27.0"
+openkal = { git = "https://github.com/openkal-org/openkal.git", branch = "eco/converge" }   # "^0.27.1" once released
 
 # The package contributes definitions and no modules. The interface it
 # implements is declared by the specification package, which this package
@@ -163,7 +164,7 @@ standalone = { defines = ["OKW_STANDALONE"] }
 [dev-dependencies]
 mcpplibs.mtest = "0.5.2"
 # mtest reaches mcpplibs.os, whose converged line (openkal 0.27) is used until it is released.
-mcpplibs.os = "0.4.14"
+mcpplibs.os = { git = "https://github.com/mcpplibs/os.git", branch = "eco/converge" }   # "0.4.14" once released
 
 # THE TESTS ON THE GNU ABI WITH GCC, which CI runs under this profile. GCC on PE
 # emits the function-local static `std::_Sp_make_shared_tag::_S_ti()::__tag' of
